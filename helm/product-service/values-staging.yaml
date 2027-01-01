@@ -1,0 +1,28 @@
+# Keep single replica while using SQLite on a ReadWriteOnce PVC.
+# Switch ConnectionStrings__DefaultConnection + Database__Provider to PostgreSQL
+# before setting replicaCount > 1 or enabling autoscaling.
+replicaCount: 1
+
+image:
+  tag: staging-latest
+
+ingress:
+  hosts:
+    - host: product-service-staging.workshop.local
+      paths:
+        - path: /
+          pathType: Prefix
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 75
