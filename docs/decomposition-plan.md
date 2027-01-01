@@ -40,8 +40,8 @@ Each extracted microservice must:
 
 ## Decomposition Order
 
-1. **Product Service** — least coupled, read-heavy
-2. **Customer Service** — minimal dependencies
+1. **Product Service** — extracted into standalone `product-service` (`ordermanager-microservices/src/product-service/`); the monolith resolves products via a Polly-resilient HTTP client (`IProductClient`) and `OrderItem` stores scalar `ProductId` (no embedded `Product` navigation property)
+2. **Customer Service** — minimal dependencies (next candidate)
 3. **Inventory Service** — extracted first as an interim non-event-driven service: inventory responses return `productId` only (no embedded Product data) and the Angular frontend composes product names client-side from `/api/products` until an event broker is introduced for product data replication
 4. **Order Service** — depends on all others (API composition)
 5. **API Gateway** — aggregates services for frontend
@@ -53,8 +53,10 @@ Each extracted microservice must:
 ordermanager-iac/
   helm/ordermanager/               # Monolith Helm chart (initial)
   helm/inventory-service/          # Inventory microservice Helm chart (auto-discovered by ArgoCD ApplicationSet)
+  helm/product-service/            # Product microservice Helm chart (auto-discovered by ArgoCD ApplicationSet)
   docker/Dockerfile                # Monolith multi-stage build
   docker/Dockerfile.inventory-service  # Inventory service multi-stage build
+  docker/Dockerfile.product-service    # Product service multi-stage build
   argocd/                          # Legacy monolith ArgoCD application manifests
   ci/                              # GitHub Actions pipelines
   docs/                            # This documentation
